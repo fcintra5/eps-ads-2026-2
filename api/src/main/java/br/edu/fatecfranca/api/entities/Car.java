@@ -16,126 +16,126 @@ import jakarta.persistence.Table;
 @Table(name = "cars")
 public class Car {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  @Column(nullable = false)
-  private String brand;
+    @Column(nullable = false)
+    private String brand;
 
-  @Column(nullable = false)
-  private String model;
+    @Column(nullable = false)
+    private String model;
 
-  @Column(nullable = false)
-  private String color;
+    @Column(nullable = false)
+    private String color;
 
-  @Column(name = "year_manufacture", nullable = false)
-  private Long yearManufacture;
+    @Column(name = "year_manufacture", nullable = false)
+    private Integer yearManufacture;
 
-  @Column(nullable = false)
-  private Boolean imported;
+    @Column(nullable = false)
+    private Boolean imported;
 
-  @Column(nullable = false)
-  private String plates;
+    @Column(nullable = false, unique = true)
+    private String plates;
 
-  @Column(name = "selling_date")
-  private LocalDate sellingDate;
+    @Column(name = "selling_date")
+    private LocalDate sellingDate;
 
-  @Column(name = "selling_price", precision = 12, scale = 2)
-  private BigDecimal sellingPrice;
+    @Column(name = "selling_price", precision = 12, scale = 2)
+    private BigDecimal sellingPrice;
 
-  //@Column(name = "customer_id")
-  //private Long customerId;
-
+    //@Column(name = "customer_id")
+    //private Long customerId;
+  
   @ManyToOne
   @JoinColumn(name = "customer_id")
   private Customer customer;
 
-  public Car() {
-    
-  }
 
-  public Long getId() {
-    return id;
-  }
+    public Car() {
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    }
 
-  public String getBrand() {
-    return brand;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public void setBrand(String brand) {
-    this.brand = brand;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public String getModel() {
-    return model;
-  }
+    public String getBrand() {
+        return brand;
+    }
 
-  public void setModel(String model) {
-    this.model = model;
-  }
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
 
-  public String getColor() {
-    return color;
-  }
+    public String getModel() {
+        return model;
+    }
 
-  public void setColor(String color) {
-    this.color = color;
-  }
+    public void setModel(String model) {
+        this.model = model;
+    }
 
-  public Long getYearManufacture() {
-    return yearManufacture;
-  }
+    public String getColor() {
+        return color;
+    }
 
-  public void setYearManufacture(Long yearManufacture) {
-    this.yearManufacture = yearManufacture;
-  }
+    public void setColor(String color) {
+        this.color = color;
+    }
 
-  public Boolean getImported() {
-    return imported;
-  }
+    public Integer getYearManufacture() {
+        return yearManufacture;
+    }
 
-  public void setImported(Boolean imported) {
-    this.imported = imported;
-  }
+    public void setYearManufacture(Integer yearManufacture) {
+        this.yearManufacture = yearManufacture;
+    }
 
-  public String getPlates() {
-    return plates;
-  }
+    public Boolean getImported() {
+        return imported;
+    }
 
-  public void setPlates(String plates) {
-    this.plates = plates;
-  }
+    public void setImported(Boolean imported) {
+        this.imported = imported;
+    }
 
-  public LocalDate getSellingDate() {
-    return sellingDate;
-  }
+    public String getPlates() {
+        return plates;
+    }
 
-  public void setSellingDate(LocalDate sellingDate) {
-    this.sellingDate = sellingDate;
-  }
+    public void setPlates(String plates) {
+        this.plates = plates;
+    }
 
-  public BigDecimal getSellingPrice() {
-    return sellingPrice;
-  }
+    public LocalDate getSellingDate() {
+        return sellingDate;
+    }
 
-  public void setSellingPrice(BigDecimal sellingPrice) {
-    this.sellingPrice = sellingPrice;
-  }
+    public void setSellingDate(LocalDate sellingDate) {
+        this.sellingDate = sellingDate;
+    }
 
-  //public Long getCustomerId() {
-  //  return customerId;
-  //}
+    public BigDecimal getSellingPrice() {
+        return sellingPrice;
+    }
 
-  //public void setCustomerId(Long customerId) {
-  //  this.customerId = customerId;
-  //}
+    public void setSellingPrice(BigDecimal sellingPrice) {
+        this.sellingPrice = sellingPrice;
+    }
 
-  // customerId agora é obtido a partir do relacionamento
+    //public Long getCustomerId() {
+       // return customerId;
+    //}
+
+    //public void setCustomerId(Long customerId) {
+        //this.customerId = customerId;
+    //}
+     // customerId agora é obtido a partir do relacionamento
   public Long getCustomerId() {
     return customer != null ? customer.getId() : null;
   }

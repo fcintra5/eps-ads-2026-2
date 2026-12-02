@@ -7,66 +7,85 @@ import org.springframework.stereotype.Service;
 
 import br.edu.fatecfranca.api.dtos.CustomerRequest;
 import br.edu.fatecfranca.api.entities.Customer;
-import br.edu.fatecfranca.api.repositories.CarRepository;
 import br.edu.fatecfranca.api.repositories.CustomerRepository;
+
+import br.edu.fatecfranca.api.validators.RequestValidator;
+import br.edu.fatecfranca.api.validators.StateValidator;
+import br.edu.fatecfranca.api.validators.UniqueDocumentValidator;
+import br.edu.fatecfranca.api.validators.UniqueEmailValidator;
 
 @Service
 public class CustomerService {
 
-    private final CustomerRepository repository;
+   private final CustomerRepository repository;
+   // 1. Parametrizado com <CustomerRequest>
+   private final RequestValidator<CustomerRequest> validator;
 
-    private void copyToEntity(
-        CustomerRequest request,
-        Customer customer) {
+   private void copyToEntity(
+       CustomerRequest request,
+       Customer customer) {
 
-        customer.setName(request.name());
-        customer.setIdentDocument(request.identDocument());
-        customer.setBirthDate(request.birthDate());
-        customer.setStreetName(request.streetName());
-        customer.setHouseNumber(request.houseNumber());
-        customer.setComplements(request.complements());
-        customer.setDistrict(request.district());
-        customer.setMunicipality(request.municipality());
-        customer.setState(request.state());
-        customer.setPhone(request.phone());
-        customer.setEmail(request.email());
-    }   
+       customer.setName(request.name());
+       customer.setIdentDocument(request.identDocument());
+       customer.setBirthDate(request.birthDate());
+       customer.setStreetName(request.streetName());
+       customer.setHouseNumber(request.houseNumber());
+       customer.setComplements(request.complements());
+       customer.setDistrict(request.district());
+       customer.setMunicipality(request.municipality());
+       customer.setState(request.state());
+       customer.setPhone(request.phone());
+       customer.setEmail(request.email());
+   } 
 
-    public CustomerService(CustomerRepository repository) {
-        this.repository = repository;
-    }
+   public CustomerService(CustomerRepository repository) {
+       this.repository = repository;
 
-    public Customer create(CustomerRequest request) {
-        Customer customer = new Customer();
+       // 2. Parametrizados com <CustomerRequest>
+       RequestValidator<CustomerRequest> emailValidator =
+           new UniqueEmailValidator(repository, null);
 
-        copyToEntity(request, customer);
+       RequestValidator<CustomerRequest> documentValidator =
+           new UniqueDocumentValidator(repository, emailValidator);
 
-        return repository.save(customer);
-    }
+       this.validator = new StateValidator(documentValidator);
+   }
 
-    public List<Customer> findAll() {
-        return repository.findAll();
-    }
+   public Customer create(CustomerRequest request) {
+       // 3. Agora totalmente seguro em termos de tipos (Type safety)
+       validator.validate(request, null);
+       Customer customer = new Customer();
 
-    public Optional<Customer> findById(Long id) {
-        return repository.findById(id);
-    }
+       copyToEntity(request, customer);
 
-    public Customer update(Long id, CustomerRequest request) {
-        Customer customer = new Customer();
+       return repository.save(customer);
+   }
 
-        copyToEntity(request, customer);
+   public List<Customer> findAll() {
+       return repository.findAll();
+   }
 
-        customer.setId(id);
+   public Optional<Customer> findById(Long id) {
+       return repository.findById(id);
+   }
 
-        return repository.save(customer);
-    }
+   public Customer update(Long id, CustomerRequest request) {
+       // 4. Também seguro em termos de tipos
+       validator.validate(request, id);
+       Customer customer = new Customer();
 
-    public boolean existsById(Long id) {
-        return repository.existsById(id);
-    }
+       copyToEntity(request, customer);
 
-    public void deleteById(Long id) {
-        repository.deleteById(id);
-    }
+       customer.setId(id);
+
+       return repository.save(customer);
+   }
+
+   public boolean existsById(Long id) {
+       return repository.existsById(id);
+   }
+
+   public void deleteById(Long id) {
+       repository.deleteById(id);
+   }
 }
