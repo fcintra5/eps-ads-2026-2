@@ -1,3 +1,4 @@
+
 package br.edu.fatecfranca.api.services;
 
 import java.util.List;
@@ -9,64 +10,85 @@ import br.edu.fatecfranca.api.dtos.CustomerRequest;
 import br.edu.fatecfranca.api.entities.Customer;
 import br.edu.fatecfranca.api.repositories.CustomerRepository;
 
+import br.edu.fatecfranca.api.validators.RequestValidator;
+import br.edu.fatecfranca.api.validators.StateValidator;
+import br.edu.fatecfranca.api.validators.UniqueDocumentValidator;
+import br.edu.fatecfranca.api.validators.UniqueEmailValidator;
+
 @Service
 public class CustomerService {
 
-   private final CustomerRepository repository;
+    private final CustomerRepository repository;
 
-   private void copyToEntity(
-       CustomerRequest request,
-       Customer customer) {
+    private final RequestValidator<CustomerRequest> validator;
 
-       customer.setName(request.name());
-       customer.setIdentDocument(request.identDocument());
-       customer.setBirthDate(request.birthDate());
-       customer.setStreetName(request.streetName());
-       customer.setHouseNumber(request.houseNumber());
-       customer.setComplements(request.complements());
-       customer.setDistrict(request.district());
-       customer.setMunicipality(request.municipality());
-       customer.setState(request.state());
-       customer.setPhone(request.phone());
-       customer.setEmail(request.email());
-   } 
+    public CustomerService(CustomerRepository repository) {
 
+        this.repository = repository;
 
-   public CustomerService(CustomerRepository repository) {
-       this.repository = repository;
-   }
+        RequestValidator<CustomerRequest> emailValidator =
+                new UniqueEmailValidator(repository, null);
 
-   public Customer create(CustomerRequest request) {
-       Customer customer = new Customer();
+        RequestValidator<CustomerRequest> documentValidator =
+                new UniqueDocumentValidator(repository, emailValidator);
 
-       copyToEntity(request, customer);
+        this.validator = new StateValidator(documentValidator);
+    }
 
-       return repository.save(customer);
-   }
+    private void copyToEntity(
+            CustomerRequest request,
+            Customer customer) {
 
-   public List<Customer> findAll() {
-       return repository.findAll();
-   }
+        customer.setName(request.name());
+        customer.setIdentDocument(request.identDocument());
+        customer.setBirthDate(request.birthDate());
+        customer.setStreetName(request.streetName());
+        customer.setHouseNumber(request.houseNumber());
+        customer.setComplements(request.complements());
+        customer.setDistrict(request.district());
+        customer.setMunicipality(request.municipality());
+        customer.setState(request.state());
+        customer.setPhone(request.phone());
+        customer.setEmail(request.email());
+    }
 
-   public Optional<Customer> findById(Long id) {
-       return repository.findById(id);
-   }
+    public Customer create(CustomerRequest request) {
 
-   public Customer update(Long id, CustomerRequest request) {
-       Customer customer = new Customer();
+        validator.validate(request, null);
 
-       copyToEntity(request, customer);
+        Customer customer = new Customer();
 
-       customer.setId(id);
+        copyToEntity(request, customer);
 
-       return repository.save(customer);
-   }
+        return repository.save(customer);
+    }
 
-   public boolean existsById(Long id) {
-       return repository.existsById(id);
-   }
+    public List<Customer> findAll() {
+        return repository.findAll();
+    }
 
-   public void deleteById(Long id) {
-       repository.deleteById(id);
-   }
+    public Optional<Customer> findById(Long id) {
+        return repository.findById(id);
+    }
+
+    public Customer update(Long id, CustomerRequest request) {
+
+        validator.validate(request, id);
+
+        Customer customer = new Customer();
+
+        copyToEntity(request, customer);
+
+        customer.setId(id);
+
+        return repository.save(customer);
+    }
+
+    public boolean existsById(Long id) {
+        return repository.existsById(id);
+    }
+
+    public void deleteById(Long id) {
+        repository.deleteById(id);
+    }
 }

@@ -54,16 +54,19 @@ public record CarRequest(
     // Preço opcional, mas quando informado:
     // deve ser positivo e ter até 10 dígitos inteiros
     // e no máximo 2 casas decimais.
-    @Positive(message = "O preço de venda deve ser maior que zero.")
-    @Digits(
-        integer = 10,
-        fraction = 2,
-        message = "O preço deve ter até 10 dígitos inteiros e 2 decimais."
-    )
-    BigDecimal sellingPrice,
+  
+// Preço opcional.
+// A validação do valor positivo é feita pelo SaleDataValidator.
+@Digits(
+    integer = 10,
+    fraction = 2,
+    message = "O preço deve ter até 10 dígitos inteiros e 2 decimais."
+)
+BigDecimal sellingPrice,
 
-    // Cliente opcional, mas seu ID deve ser positivo.
-    @Positive(message = "O ID do cliente deve ser maior que zero.")
-    Long customerId
+// Cliente opcional, mas seu ID deve ser positivo.
+@Positive(message = "O ID do cliente deve ser maior que zero.")
+Long customerId
+
 
 ) {}

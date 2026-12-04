@@ -7,7 +7,8 @@ import org.springframework.web.server.ResponseStatusException;
 import br.edu.fatecfranca.api.dtos.CarRequest;
 import br.edu.fatecfranca.api.repositories.CarRepository;
 
-public class UniquePlatesValidator extends RequestValidator<CarRequest> {
+public class UniquePlatesValidator
+        extends RequestValidator<CarRequest> {
 
     private final CarRepository repository;
 
@@ -27,12 +28,20 @@ public class UniquePlatesValidator extends RequestValidator<CarRequest> {
         boolean alreadyExists;
 
         if (carId == null) {
-            alreadyExists = repository.existsByPlates(plates);
+
+            alreadyExists =
+                repository.existsByPlates(plates);
+
         } else {
-            alreadyExists = repository.existsByPlatesAndIdNot(plates, carId);
+
+            alreadyExists =
+                repository.existsByPlatesAndIdNot(
+                    plates, carId
+                );
         }
 
         if (alreadyExists) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "A placa informada já está cadastrada."

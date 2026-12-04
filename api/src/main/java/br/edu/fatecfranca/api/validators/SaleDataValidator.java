@@ -22,11 +22,19 @@ public class SaleDataValidator
         boolean hasDate = request.sellingDate() != null;
         boolean hasPrice = request.sellingPrice() != null;
 
-        if (hasDate != hasPrice) {
+        if (hasDate && !hasPrice) {
 
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Data e preço de venda devem ser informados juntos."
+                HttpStatus.CONFLICT,
+                "O preço de venda deve ser informado quando houver uma data de venda."
+            );
+        }
+
+        if (!hasDate && hasPrice) {
+
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A data de venda deve ser informada quando houver um preço de venda."
             );
         }
 
@@ -36,7 +44,7 @@ public class SaleDataValidator
                 price.compareTo(BigDecimal.ZERO) <= 0) {
 
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
+                HttpStatus.CONFLICT,
                 "O preço de venda deve ser maior que zero."
             );
         }
