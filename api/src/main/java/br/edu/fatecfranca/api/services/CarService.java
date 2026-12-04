@@ -1,3 +1,4 @@
+
 package br.edu.fatecfranca.api.services;
 
 import java.util.List;
@@ -11,24 +12,39 @@ import br.edu.fatecfranca.api.entities.Customer;
 import br.edu.fatecfranca.api.repositories.CarRepository;
 import br.edu.fatecfranca.api.repositories.CustomerRepository;
 
+import br.edu.fatecfranca.api.validators.RequestValidator;
+import br.edu.fatecfranca.api.validators.ManufactureYearValidator;
+import br.edu.fatecfranca.api.validators.SaleDataValidator;
+import br.edu.fatecfranca.api.validators.UniquePlatesValidator;
+
 @Service
 public class CarService {
 
     private final CarRepository repository;
     private final CustomerRepository customerRepository;
 
-    // Injeta os repositories para acessar carros e clientes
+    private final RequestValidator<CarRequest> validator;
+
     public CarService(
             CarRepository repository,
             CustomerRepository customerRepository) {
 
         this.repository = repository;
         this.customerRepository = customerRepository;
+
+        RequestValidator<CarRequest> platesValidator =
+                new UniquePlatesValidator(repository, null);
+
+        RequestValidator<CarRequest> saleValidator =
+                new SaleDataValidator(platesValidator);
+
+        this.validator =
+                new ManufactureYearValidator(saleValidator);
     }
 
-    // NOVO: copia os dados do DTO para a entidade Car
-   
-    private void copyToEntity(CarRequest request, Car car) {
+    private void copyToEntity(
+            CarRequest request,
+            Car car) {
 
         car.setBrand(request.brand());
         car.setModel(request.model());
@@ -39,7 +55,6 @@ public class CarService {
         car.setSellingDate(request.sellingDate());
         car.setSellingPrice(request.sellingPrice());
 
-        // Localiza o cliente associado ao carro pelo ID
         if (request.customerId() != null) {
 
             Customer customer = customerRepository
@@ -58,8 +73,9 @@ public class CarService {
         }
     }
 
-    // ALTERADO: recebe CarRequest em vez de Car
     public Car create(CarRequest request) {
+
+        validator.validate(request, null);
 
         Car car = new Car();
 
@@ -68,23 +84,21 @@ public class CarService {
         return repository.save(car);
     }
 
-    // Lista todos os carros cadastrados
     public List<Car> findAll() {
         return repository.findAll();
     }
 
-    // Busca um carro pelo ID
     public Optional<Car> findById(Long id) {
         return repository.findById(id);
     }
 
-    // Verifica se um carro existe
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
 
-    // ALTERADO: atualiza o carro usando os dados do DTO
     public Car update(Long id, CarRequest request) {
+
+        validator.validate(request, id);
 
         Car car = repository.findById(id)
                 .orElseThrow(() ->
@@ -98,7 +112,6 @@ public class CarService {
         return repository.save(car);
     }
 
-    // Exclui um carro pelo ID
     public void deleteById(Long id) {
         repository.deleteById(id);
     }
